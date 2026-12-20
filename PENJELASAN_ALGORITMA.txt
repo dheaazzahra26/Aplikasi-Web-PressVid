@@ -1,0 +1,67 @@
+PENJELASAN ALGORITMA KOMPRESI PRESSVID
+======================================
+
+1. BAGIAN YANG DIBUAT SENDIRI
+-----------------------------
+Tim PressVid membuat algoritma kuantisasi warna yang disimpan dalam file:
+
+    pressvid_compressor.py
+
+Fungsi utamanya bernama compress_frame(). Fungsi ini mengurangi jumlah tingkat
+warna pada setiap frame video. Inilah bagian algoritma kompresi yang dibuat
+sendiri oleh tim PressVid.
+
+2. CARA KERJA ALGORITMA
+-----------------------
+Satu video tersusun dari banyak gambar yang disebut frame. Setiap frame
+memiliki piksel. Setiap piksel memiliki tiga kanal warna, yaitu B (biru),
+G (hijau), dan R (merah). Nilai setiap kanal awalnya berada pada rentang 0-255.
+
+Algoritma PressVid menyederhanakan pilihan nilai warna tersebut. Urutannya:
+
+1) Menghitung jumlah tingkat warna yang akan digunakan, yaitu 2 pangkat bit.
+2) Mengelompokkan nilai warna piksel ke tingkat warna yang tersedia.
+3) Mengganti nilai awal dengan nilai perwakilan dari kelompok tersebut.
+
+Contoh preset:
+- 5 bit: 32 tingkat nilai warna untuk setiap kanal. Pengurangan warna lebih kuat.
+- 6 bit: 64 tingkat nilai warna untuk setiap kanal. Pengurangan warna sedang.
+- 7 bit: 128 tingkat nilai warna untuk setiap kanal. Detail warna lebih terjaga.
+
+Semakin sedikit tingkat warna yang dipakai, semakin banyak informasi warna
+sederhana yang dibuang. Akibatnya, kualitas warna dapat sedikit berubah.
+
+3. ALUR KERJA PRESSVID
+----------------------
+1) Pengguna mengunggah video MP4 melalui website PressVid.
+2) OpenCV membaca video dan mengambil frame satu per satu.
+3) Setiap frame dikirim ke fungsi compress_frame() di pressvid_compressor.py.
+4) Algoritma buatan PressVid menyederhanakan tingkat warna pada frame.
+5) Frame yang sudah diproses dikirim ke FFmpeg.
+6) FFmpeg melakukan encoding H.264 dan muxing ke dalam file MP4.
+7) Website menampilkan ukuran hasil dan menyediakan file MP4 untuk diunduh.
+
+4. PEMBAGIAN TUGAS KODE DAN LIBRARY
+-----------------------------------
+DIBUAT SENDIRI OLEH TIM:
+- Rumus dan proses kuantisasi warna di fungsi compress_frame().
+- Pengaturan preset 5-bit, 6-bit, dan 7-bit untuk algoritma PressVid.
+
+MENGGUNAKAN LIBRARY/ALAT YANG SUDAH ADA:
+- Flask: menjalankan website.
+- Werkzeug: membantu pengelolaan nama file unggahan.
+- OpenCV: membaca/mendekode video dan mengambil frame.
+- NumPy: membantu perhitungan angka dan pengolahan array piksel. NumPy tidak
+  menyediakan algoritma kompresi PressVid.
+- FFmpeg: khusus encoding H.264 dan muxing hasil menjadi MP4, sesuai izin dosen.
+
+5. BATASAN YANG PERLU DIJELASKAN DENGAN JUJUR
+---------------------------------------------
+Algoritma buatan tim PressVid adalah kuantisasi warna pada frame video.
+Encoder H.264 dan proses muxing MP4 tetap menggunakan FFmpeg karena bagian
+tersebut diperbolehkan oleh ketentuan proyek. Jadi, proyek ini tidak mengklaim
+membuat encoder H.264 atau format MP4 dari nol.
+
+Ukuran hasil tidak selalu pasti lebih kecil untuk setiap video. Hasilnya dapat
+berbeda bergantung pada isi video, warna, gerakan, durasi, dan karakteristik
+file sumber.

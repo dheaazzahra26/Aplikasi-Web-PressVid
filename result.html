@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hasil Kompresi — PressVid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="result-body">
+  <nav class="navbar"><a class="brand" href="{{ url_for('index') }}">Press<span>Vid</span><i>.</i></a><a class="nav-cta" href="{{ url_for('index') }}">Kompres video lain <span>↗</span></a></nav>
+  <main class="result-main">
+    <div class="success-icon">✓</div>
+    <div class="eyebrow">COMPRESSION COMPLETE</div>
+    <h1>Video kamu sudah<br><span>berhasil dikompres!</span></h1>
+    <p class="result-intro">Berikut perbandingan ukuran video sebelum dan sesudah proses kompresi.</p>
+    <div class="result-card">
+      <div class="result-file"><div class="file-icon">▶</div><div><b>{{ original_name }}</b><small>Preset: {{ preset_label }}</small></div></div>
+      <div class="comparison">
+        <div class="size-box"><small>UKURAN ASLI</small><strong>{{ original_size }}</strong></div>
+        <div class="compare-arrow">→</div>
+        <div class="size-box output"><small>UKURAN HASIL</small><strong>{{ compressed_size }}</strong></div>
+      </div>
+      <div class="notice">
+        <b>Algoritma PressVid:</b> {{ algorithm_label }}.<br>
+        {{ algorithm_description }}<br>
+        Sebanyak {{ frame_count }} frame diproses. FFmpeg hanya menangani encoding H.264 dan muxing MP4; audio asli disalin tanpa kompresi ulang.
+      </div>
+      {% if smaller %}
+      <div class="reduction"><span>Pengurangan ukuran</span><strong>{{ reduction }}%</strong></div>
+      <div class="result-progress"><div style="width: {{ reduction if reduction|float > 0 else 0 }}%"></div></div>
+      {% else %}
+      <div class="notice">Ukuran hasil belum lebih kecil dari file asli. Coba preset “Ukuran lebih kecil”.</div>
+      {% endif %}
+      <a class="submit-button download-button" href="{{ url_for('download', filename=output_name) }}">Download video hasil <span>↓</span></a>
+      <a class="back-link" href="{{ url_for('index') }}">← Kembali ke beranda</a>
+    </div>
+    <p class="privacy-note">Simpan hasil MP4 ke perangkat kamu. File hasil tersimpan di folder outputs pada server lokal.</p>
+  </main>
+  <footer><a class="brand" href="{{ url_for('index') }}">Press<span>Vid</span><i>.</i></a><p>Video Compression Made Simple.</p><small>© 2026 PressVid — Project Kelompok 5</small></footer>
+</body>
+</html>

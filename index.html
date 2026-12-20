@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PressVid membantu memperkecil ukuran video MP4 dengan mudah.">
+  <title>PressVid — Video Compressor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <a class="brand" href="{{ url_for('index') }}">Press<span>Vid</span><i>.</i></a>
+    <div class="nav-links">
+      <a class="active" href="#home">Beranda</a>
+      <a href="#how">Cara Kerja</a>
+      <a href="#about">Tentang</a>
+    </div>
+    <a class="nav-cta" href="#compressor">Mulai Kompresi <span>↗</span></a>
+  </nav>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="spark">✦</span> SMART VIDEO COMPRESSION</div>
+        <h1>Video besar?<br><span>Kompres aja.</span></h1>
+        <p class="hero-description">Perkecil ukuran video untuk tugas kuliah dan kebutuhan berbagi file. Praktis, mudah, langsung dari browser.</p>
+        <a class="primary-button" href="#compressor">Mulai kompresi <span>→</span></a>
+        <div class="trust-row">
+          <span><b>✓</b> Mudah digunakan</span>
+          <span><b>✓</b> Format MP4</span>
+          <span><b>✓</b> Pilihan kualitas</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="Ilustrasi kompresi video">
+        <div class="orb orb-one"></div><div class="orb orb-two"></div>
+        <div class="video-window">
+          <div class="window-top"><span></span><span></span><span></span><small>PRESSVID STUDIO</small></div>
+          <div class="video-preview">
+            <div class="play-button">▶</div>
+            <div class="preview-caption">YOUR VIDEO<br><small>READY TO COMPRESS</small></div>
+          </div>
+          <div class="file-line"><div class="file-icon">▶</div><div class="file-meta"><strong>presentation.mp4</strong><small>Video file · MP4</small></div><span class="file-size">120 MB</span></div>
+          <div class="compression-line"><span>Compression</span><b>Optimized</b></div>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+        </div>
+        <div class="floating-chip"><span>✦</span> Smaller file, easier sharing</div>
+      </div>
+    </section>
+
+    <section class="compress-section" id="compressor">
+      <div class="section-heading">
+        <div class="eyebrow">LET'S GET STARTED</div>
+        <h2>Kompres video kamu</h2>
+        <p>Unggah video MP4, pilih kualitas yang diinginkan, lalu mulai kompresi.</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form class="compress-card" action="{{ url_for('compress') }}" method="POST" enctype="multipart/form-data" id="compressForm">
+        <label class="drop-zone" for="videoInput" id="dropZone">
+          <div class="upload-symbol">↑</div>
+          <strong id="uploadTitle">Tarik video ke sini</strong>
+          <p id="uploadSubtitle">atau klik untuk memilih file dari perangkat kamu</p>
+          <span class="browse-button">Pilih video</span>
+          <small>Format MP4 · Maksimal 500 MB</small>
+          <input type="file" id="videoInput" name="video" accept=".mp4,video/mp4" required>
+        </label>
+        <div class="selected-file" id="selectedFile" hidden>
+          <div class="selected-icon">▶</div>
+          <div class="selected-details"><strong id="fileName"></strong><span id="fileSize"></span></div>
+          <button type="button" class="remove-file" id="removeFile" aria-label="Hapus file">×</button>
+        </div>
+
+        <div class="quality-heading"><div><h3>Pilih tingkat kompresi</h3><p>Pilih seberapa banyak tingkat warna yang disederhanakan oleh algoritma PressVid.</p></div></div>
+        <div class="quality-options">
+          <label class="quality-option">
+            <input type="radio" name="preset" value="small">
+            <span class="radio-dot"></span>
+            <span class="quality-copy"><b>Ukuran lebih kecil</b><small>Kuantisasi lebih kuat (5-bit); warna lebih sederhana dan ukuran berpotensi lebih ringan.</small></span>
+            <span class="quality-tag">Small</span>
+          </label>
+          <label class="quality-option chosen">
+            <input type="radio" name="preset" value="balanced" checked>
+            <span class="radio-dot"></span>
+            <span class="quality-copy"><b>Seimbang</b><small>Kuantisasi sedang (6-bit); menyeimbangkan detail warna dan ukuran.</small></span>
+            <span class="quality-tag popular">Recommended</span>
+          </label>
+          <label class="quality-option">
+            <input type="radio" name="preset" value="quality">
+            <span class="radio-dot"></span>
+            <span class="quality-copy"><b>Kualitas lebih tinggi</b><small>Kuantisasi ringan (7-bit); lebih banyak detail warna dipertahankan.</small></span>
+            <span class="quality-tag">Quality</span>
+          </label>
+        </div>
+        <button class="submit-button" type="submit" id="submitButton">Mulai kompresi <span>→</span></button>
+        <p class="privacy-note">Algoritma kuantisasi warna dibuat sendiri oleh PressVid. FFmpeg hanya digunakan untuk encoding H.264 dan muxing MP4; audio asli disalin tanpa kompresi ulang.</p>
+      </form>
+    </section>
+
+    <section class="how-section" id="how">
+      <div class="section-heading">
+        <div class="eyebrow">SIMPLE PROCESS</div>
+        <h2>Tiga langkah sederhana</h2>
+        <p>Kompres video tanpa proses yang membingungkan.</p>
+      </div>
+      <div class="steps">
+        <article class="step-card"><div class="step-number">01</div><div class="step-icon">↥</div><h3>Upload video</h3><p>Pilih video MP4 yang ingin kamu perkecil ukurannya.</p></article>
+        <article class="step-card"><div class="step-number">02</div><div class="step-icon">⚙</div><h3>Pilih kualitas</h3><p>Tentukan tingkat kompresi sesuai kebutuhanmu.</p></article>
+        <article class="step-card"><div class="step-number">03</div><div class="step-icon">↓</div><h3>Download hasil</h3><p>Unduh video yang sudah selesai dikompresi.</p></article>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="about-mark">P<span>V</span></div>
+      <div><div class="eyebrow">ABOUT PRESSVID</div><h2>Lebih praktis untuk<br>pengumpulan tugas.</h2><p>PressVid adalah website kompresi video yang dirancang untuk membantu mahasiswa memperkecil ukuran file sebelum mengunggah atau membagikan tugas kuliah.</p></div>
+    </section>
+  </main>
+
+  <footer><a class="brand" href="#home">Press<span>Vid</span><i>.</i></a><p>Video Compression Made Simple.</p><small>© 2026 PressVid — Project Kelompok 5</small></footer>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
